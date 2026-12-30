@@ -1,0 +1,18 @@
+name: Build M5StickS3
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.3.1
+          target: esp32s3
+      - run: |
+          idf.py -B build_m5stick_s3 -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.m5stick_s3" set-target esp32s3
+          idf.py -B build_m5stick_s3 -DFLIPPER_BOARD=m5stick_s3 -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.m5stick_s3" build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: furi-m5sticks3
+          path: build_m5stick_s3/furi_esp32.bin
